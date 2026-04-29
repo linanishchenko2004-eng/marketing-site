@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Адмін-панель</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<h1>🔐 Адмін-панель</h1>
+
+<div class="card">
+<button onclick="downloadCSV()">⬇️ Експорт CSV</button>
+<button onclick="clearData()">🧹 Очистити дані</button>
+</div>
+
+<div id="list"></div>
+
+<script>
+function renderData(){
+
+let data = JSON.parse(localStorage.getItem("surveys")) || [];
+let list = document.getElementById("list");
+
+list.innerHTML = "";
+
+if(data.length === 0){
+list.innerHTML = "<div class='card'><p>📭 Немає даних</p></div>";
+return;
+}
+
+data.forEach((item, i) => {
+list.innerHTML += `
+<div class="card">
+<h3>👤 ${i+1}. ${item.name}</h3>
+<p>📧 Email: ${item.email}</p>
+<p>⭐ Оцінка: ${item.rating}</p>
+<p>🕒 Час: ${item.time}</p>
+</div>
+`;
+});
+}
+
+/* 📊 очищення */
+function clearData(){
+if(confirm("Видалити всі дані?")){
+localStorage.removeItem("surveys");
+renderData();
+}
+}
+
+/* 📥 експорт CSV */
+function downloadCSV(){
+
+let data = JSON.parse(localStorage.getItem("surveys")) || [];
+
+let csv = "Ім'я,Email,Оцінка,Час\n";
+
+data.forEach(item => {
+csv += `${item.name},${item.email},${item.rating},${item.time}\n`;
+});
+
+let blob = new Blob([csv], { type: "text/csv" });
+let url = URL.createObjectURL(blob);
+
+let a = document.createElement("a");
+a.href = url;
+a.download = "survey.csv";
+
+document.body.appendChild(a);
+a.click();
+a.remove();
+
+URL.revokeObjectURL(url);
+}
+
+/* 🚀 запуск */
+renderData();
+</script>
+
+</body>
+</html>
